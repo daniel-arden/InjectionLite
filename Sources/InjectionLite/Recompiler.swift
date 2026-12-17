@@ -30,7 +30,7 @@ public struct Recompiler {
                     Reloader.cacheFile) ?? NSMutableDictionary()
     public var cacheKey: String?
 
-    let tmpdir = NSTemporaryDirectory()
+    var tmpdir = NSTemporaryDirectory()
     var tmpbase: String {
         return tmpdir+"eval\(Reloader.injectionNumber)"
     }
@@ -252,6 +252,7 @@ public struct Recompiler {
         if let removing = removing {
             longTermCache.removeObject(forKey: removing)
         }
+        if tmpdir != NSTemporaryDirectory() { return }
         longTermCache.write(toFile: Reloader.cacheFile,
                             atomically: true)
     }

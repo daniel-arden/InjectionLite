@@ -43,42 +43,6 @@ const char *_insetting(NSString *name) {
     // See: https://github.com/pointfreeco/swift-issue-reporting/blob/main/Sources/IssueReporting/IsTesting.swift#L29
 }
 
-/// This will be called as soon as the package is loaded into memory.
-+ (void)load {
-    // Receive options via Xcode/Swift package.
-    #ifdef INJECTION_KEYPATHS_SETTING
-    if (!getenv(INJECTION_KEYPATHS))
-        setenv(INJECTION_KEYPATHS, INJECTION_KEYPATHS_SETTING, 1);
-    #endif
-    #ifdef INJECTION_NOKEYPATHS_SETTING
-    if (!getenv(INJECTION_NOKEYPATHS))
-        setenv(INJECTION_NOKEYPATHS, INJECTION_NOKEYPATHS_SETTING, 1);
-    #endif
-    #ifdef INJECTION_NOGENERICS_SETTING
-    if (!getenv(INJECTION_NOGENERICS))
-        setenv(INJECTION_NOGENERICS, INJECTION_NOGENERICS_SETTING, 1);
-    #endif
-    #ifdef INJECTION_OF_GENERICS_SETTING
-    if (!getenv(INJECTION_OF_GENERICS))
-        setenv(INJECTION_OF_GENERICS, INJECTION_OF_GENERICS_SETTING, 1);
-    #endif
-    if ([self InjectionBoot_inPreview])
-        return;
-    // Hook Swift runtime's swift_getKeyPath to support pointfree.co's TCA
-    if (!_insetting(@INJECTION_NOKEYPATHS) &&
-        (_insetting(@INJECTION_KEYPATHS) || DLKit_appImagesContain(TCA_SYMBOL)))
-        hookKeyPaths((void *)swift_getKeyPath,
-                     (void *)injection_getKeyPath);
-    if (!_insetting(@INJECTION_NOGENERICS) && !_insetting(@INJECTION_OF_GENERICS))
-        injection_hookGenerics((void *)swift_allocateGenericClassMetadata,
-                               (void *)injection_allocateGenericClassMetadata);
-    // If InjectionLite class present, start it up.
-    static NSObject *singleton;
-    if (objc_getClass("InjectionNext")) return;
-    if (Class InjectionLite = objc_getClass("InjectionLite"))
-        singleton = [[InjectionLite alloc] init];
-}
-
 /// Run the tests in a XCTest subclass
 + (void)runXCTestCase:(Class)aTestCase {
     Class _XCTestSuite = objc_getClass("XCTestSuite");
