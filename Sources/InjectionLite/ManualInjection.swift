@@ -26,7 +26,7 @@ public enum ManualInjection {
     @MainActor
     public static func apply(library: URL) throws {
         var reloader = Reloader()
-        guard reloader.loadAndPatch(in: library) != nil else { throw Failure.load }
+        guard reloader.loadAndPatch(in: library.path) != nil else { throw Failure.load }
     }
 }
 
